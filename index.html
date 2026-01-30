@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zerberus Design & Tattoo Studio</title>
+    <style>
+        :root {
+            --bg-black: #000;
+            --text-white: #fff;
+            --grid-color: rgba(255, 255, 255, 0.1);
+            --col: 8.3333333333%; 
+        }
+
+        * { user-select: none; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #bg-image {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('IMG_53242 weiß hintergrund.png') no-repeat center center;
+            background-size: cover; z-index: 1; opacity: 1; transition: opacity 0.4s;
+        }
+
+        .grid-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(to right, var(--grid-color) 1px, transparent 1px);
+            background-size: var(--col) 100%; z-index: 2; pointer-events: none;
+        }
+
+        header {
+            position: fixed; top: 0; width: 100%; 
+            padding: 30px var(--col);
+            background: rgba(0, 0, 0, 0.9); 
+            backdrop-filter: blur(15px);
+            display: flex; justify-content: space-between; align-items: flex-start; 
+            z-index: 1000;
+        }
+
+        .logo-box { cursor: pointer; }
+        .logo-box h1 { margin: 0; font-size: 24px; font-weight: bold; text-transform: uppercase; line-height: 1.1; }
+        .logo-box p { margin: 5px 0; font-size: 13px; line-height: 1.3; opacity: 0.8; }
+
+        .nav-controls { display: flex; align-items: center; gap: 20px; }
+        .back-arrow { font-size: 28px; cursor: pointer; display: none; color: white; }
+        .hamburger { cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+        .hamburger div { width: 30px; height: 2px; background-color: white; }
+
+        .page {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            padding-bottom: 120px; 
+            display: none; z-index: 100;
+            overflow-y: auto; scrollbar-width: none;
+        }
+        .page::-webkit-scrollbar { display: none; }
+        .active { display: block; }
+
+        .content-unit { 
+            padding-left: var(--col); 
+            padding-right: var(--col);
+            margin-bottom: 60px; 
+            width: 100%; 
+        }
+
+        .btn-main {
+            background: transparent; border: 2px solid white; color: white;
+            padding: 10px 25px; border-radius: 40px; cursor: pointer;
+            font-size: 14px; font-weight: bold; text-align: center;
+            display: inline-block; min-width: 140px;
+            margin-bottom: 25px;
+        }
+
+        .random-container { display: flex; gap: 20px; width: 100%; }
+        
+        .img-s1, .cat-preview-img, .img-box {
+            width: calc(var(--col) * 3 - 14px); 
+            aspect-ratio: 1/1;
+            background-size: cover; background-position: center;
+            background-color: #111; cursor: pointer;
+        }
+
+        .project-scroll { 
+            display: flex; overflow-x: auto; gap: 20px; width: 100%;
+            scrollbar-width: none;
+        }
+        .project-scroll::-webkit-scrollbar { display: none; }
+
+        .project-name {
+            font-size: 22px; font-weight: bold; margin: 40px 0 20px 0;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        footer {
+            position: fixed; bottom: 0; width: 100%; height: 90px;
+            background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(15px);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 var(--col); z-index: 1000;
+        }
+
+        .f-left { display: flex; gap: 15px; }
+        .f-right { display: flex; gap: 25px; align-items: center; }
+
+        .f-btn { 
+            border: 1.5px solid white; padding: 8px 18px; 
+            border-radius: 30px; cursor: pointer; color: white; background: black; 
+            font-size: 12px; font-weight: bold; 
+        }
+
+        .social-link {
+            color: white; text-decoration: none; font-size: 11px; 
+            text-transform: uppercase; font-weight: bold; letter-spacing: 1px;
+            opacity: 0.6; transition: 0.3s;
+        }
+        .social-link:hover { opacity: 1; }
+
+        /* Modal / Impressum Styling */
+        #modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); z-index: 4000; display: none;
+            justify-content: center; align-items: center;
+        }
+        .card { 
+            background: white; color: black; padding: 40px; border-radius: 20px; 
+            width: 90%; max-width: 800px; max-height: 85vh; overflow-y: auto; 
+            text-align: left; position: relative;
+        }
+        .close-btn {
+            position: absolute; top: 20px; right: 25px; 
+            font-size: 30px; cursor: pointer; color: black; font-weight: bold;
+        }
+        .card h1 { font-size: 24px; margin-bottom: 20px; }
+        .card h2 { font-size: 18px; margin-top: 25px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .card h3 { font-size: 15px; margin-top: 15px; }
+        .card p { font-size: 14px; line-height: 1.6; color: #333; }
+
+        @media (max-width: 768px) {
+            .random-container { flex-direction: column; }
+            .img-s1, .cat-preview-img, .img-box { width: 100% !important; }
+            .f-right { display: none; }
+        }
+
+        #lightbox {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98); z-index: 3000; display: none;
+            justify-content: center; align-items: center;
+        }
+        #lightbox img { max-width: 95%; max-height: 95%; }
+    </style>
+</head>
+<body>
+
+    <div id="bg-image"></div>
+    <div class="grid-overlay"></div>
+
+    <header id="main-header">
+        <div class="logo-box" onclick="goHome()">
+            <h1 id="main-title">Zerberus Design Studio</h1>
+            <p id="sub-title">Print<br>Branding<br>Logo</p>
+        </div>
+        <div class="nav-controls">
+            <div id="btn-back" class="back-arrow" onclick="goBack()">←</div>
+            <div class="hamburger" onclick="switchStudio()">
+                <div></div><div></div><div></div>
+            </div>
+        </div>
+    </header>
+
+    <div id="view-design-home" class="page active">
+        <div class="content-unit">
+            <div class="btn-main" onclick="openPage('view-design-cats')">Projekte</div>
+            <div id="random-grid" class="random-container"></div>
+        </div>
+    </div>
+
+    <div id="view-tattoo-home" class="page">
+        <div class="content-unit">
+            <div class="btn-main" onclick="openPage('view-tattoo-cats')">Projekte</div>
+            <div id="tattoo-random-grid" class="random-container"></div>
+        </div>
+    </div>
+
+    <div id="view-design-cats" class="page">
+        <div class="content-unit">
+            <div onclick="loadProjects('websites')"><div class="btn-main">Websites</div><div class="cat-preview-img" style="background-image:url('Bilder/websites/PianoTypes/1.png')"></div></div>
+            <div onclick="loadProjects('magazine')"><div class="btn-main">Magazine</div><div class="cat-preview-img" style="background-image:url('Bilder/magazine/Kafka/1.png')"></div></div>
+            <div onclick="loadProjects('logos')"><div class="btn-main">Logos</div><div class="cat-preview-img" style="background-image:url('Bilder/logos/BMW/1.png')"></div></div>
+            <div onclick="loadProjects('plakate')"><div class="btn-main">Plakate</div><div class="cat-preview-img" style="background-image:url('Bilder/plakate/Emotionen/1.png')"></div></div>
+            <div onclick="loadProjects('cover')">DER KURU<div class="btn-main">Buch Cover</div><div class="cat-preview-img" style="background-image:url('Bilder/cover/DerKurierdesZaren/1.png')"></div></div>
+        </div>
+    </div>
+
+    <div id="view-tattoo-cats" class="page">
+        <div class="content-unit">
+            <div onclick="loadProjects('blackwork')"><div class="btn-main">Blackwork</div><div class="cat-preview-img" style="background-image:url('Bilder/blackwork/1.png')"></div></div>
+            <div onclick="loadProjects('fineline')"><div class="btn-main">Fineline</div><div class="cat-preview-img" style="background-image:url('Bilder/fineline/1.png')"></div></div>
+            <div onclick="loadProjects('lettering')"><div class="btn-main">Lettering</div><div class="cat-preview-img" style="background-image:url('Bilder/lettering/1.png')"></div></div>
+        </div>
+    </div>
+
+    <div id="view-projects" class="page">
+        <div id="project-content"></div>
+    </div>
+
+    <div id="lightbox" onclick="this.style.display='none'"><img id="lightbox-img" src=""></div>
+    
+    <div id="modal" onclick="closeModal()">
+        <div class="card" onclick="event.stopPropagation()">
+            <div class="close-btn" onclick="closeModal()">×</div>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="f-left">
+            <button class="f-btn" onclick="openInfo('imp')">Impressum & Datenschutz</button>
+            <button class="f-btn" style="background:white; color:black;" onclick="openInfo('kon')">Kontakt</button>
+        </div>
+        <div class="f-right">
+            <a href="https://www.instagram.com/zerberus_tattoo/" target="_blank" class="social-link">Instagram</a>
+            <a href="#" target="_blank" class="social-link">Behance</a>
+        </div>
+    </footer>
+
+    <script>
+        const lib = {
+            websites: { "PianoTypes": 5 },
+            magazine: { "Kafka": 11, "hotSHITMagazin": 2 },
+            logos: { "BMW": 4, "Heartbeats": 6, "PUMAKAWA": 8 },
+            plakate: { "Emotionen": 7, "Maibaumfest": 2, "Umtrunk": 1 },
+            cover: { "DerKurierdesZaren": 1 },
+            fineline: 16, blackwork: 43, lettering: 10
+        };
+        const tattooCats = ['fineline', 'blackwork', 'lettering'];
+        let currentMode = 'design';
+
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+        function openInfo(type) {
+            const c = document.getElementById('modal-content');
+            if(type === 'kon') {
+                c.innerHTML = `<h2>Kontakt</h2><p><strong>Oskar Leo Zerbe</strong></p><p>Graf-Thoerring-Str. 46<br>82216 Maisach</p><p>E-Mail: zerberustattoo@gmail.com</p>`;
+            } else {
+                c.innerHTML = `
+                    <h1>Impressum</h1>
+                    <p>Oskar Leo Zerbe<br>Graf-Thoerring-Str. 46<br>82216 Maisach</p>
+                    <p>E-Mail: zerberustattoo@gmail.com</p>
+                    <hr style="border:0; border-top:1px solid #eee; margin:20px 0;">
+                    <h1>Datenschutzerklärung</h1>
+                    <h2>1. Datenschutz auf einen Blick</h2>
+                    <h3>Allgemeine Hinweise</h3>
+                    <p>Die folgenden Hinweise geben einen einfachen Überblick darüber, was mit Ihren personenbezogenen Daten passiert, wenn Sie diese Website besuchen.</p>
+                    <h2>2. Hosting</h2>
+                    <p>Wir hosten die Inhalte unserer Website bei einem externen Anbieter. Die personenbezogenen Daten (z.B. IP-Adressen), die auf dieser Website erfasst werden, werden auf den Servern des Hosters gespeichert.</p>
+                    <h2>3. Allgemeine Hinweise und Pflichtinformationen</h2>
+                    <h3>Datenschutz</h3>
+                    <p>Die Betreiber dieser Seiten nehmen den Schutz Ihrer persönlichen Daten sehr ernst. Wir behandeln Ihre personenbezogenen Daten vertraulich und entsprechend den gesetzlichen Datenschutzvorschriften.</p>
+                    <h3>Hinweis zur verantwortlichen Stelle</h3>
+                    <p>Oskar Leo Zerbe<br>Graf-Thoerring-Str. 46<br>82216 Maisach<br>E-Mail: zerberustattoo@gmail.com</p>
+                    <h3>SSL- bzw. TLS-Verschlüsselung</h3>
+                    <p>Diese Seite nutzt aus Sicherheitsgründen eine SSL- bzw. TLS-Verschlüsselung. Eine verschlüsselte Verbindung erkennen Sie an dem „https://“ in der Browserzeile.</p>
+                    <h2>4. Ihre Rechte</h2>
+                    <p>Sie haben jederzeit das Recht auf unentgeltliche Auskunft über Ihre gespeicherten personenbezogenen Daten sowie ein Recht auf Berichtigung oder Löschung dieser Daten.</p>
+                    <p style="font-size:11px; margin-top:30px; color:#999;">Quelle: e-recht24.de</p>
+                `;
+            }
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function loadProjects(cat) {
+            const container = document.getElementById('project-content');
+            container.innerHTML = '';
+            let html = '';
+            if (tattooCats.includes(cat)) {
+                let imgHtml = '';
+                for(let i=1; i<=lib[cat]; i++) imgHtml += `<div class="img-box" style="background-image:url('Bilder/${cat}/${i}.png')" onclick="openLightbox('Bilder/${cat}/${i}.png')"></div>`;
+                html = `<div class="content-unit"><div class="project-name">${cat}</div><div class="project-scroll">${imgHtml}</div></div>`;
+            } else {
+                for (let name in lib[cat]) {
+                    let pImg = '';
+                    for(let i=1; i<=lib[cat][name]; i++) pImg += `<div class="img-box" style="background-image:url('Bilder/${cat}/${name}/${i}.png')" onclick="openLightbox('Bilder/${cat}/${name}/${i}.png')"></div>`;
+                    html += `<div class="content-unit"><div class="project-name">${name}</div><div class="project-scroll">${pImg}</div></div>`;
+                }
+            }
+            container.innerHTML = html;
+            openPage('view-projects');
+        }
+
+        function openLightbox(path) { document.getElementById('lightbox-img').src = path; document.getElementById('lightbox').style.display = 'flex'; }
+        
+        function adjustContentPadding() {
+            const h = document.getElementById('main-header').offsetHeight;
+            document.querySelectorAll('.page').forEach(p => p.style.paddingTop = (h + 40) + 'px');
+        }
+
+        function showRandomImages() {
+            const container = currentMode === 'design' ? document.getElementById('random-grid') : document.getElementById('tattoo-random-grid');
+            if(!container) return;
+            container.innerHTML = '';
+            let pool = currentMode === 'design' ? ['Bilder/websites/PianoTypes/1.png', 'Bilder/magazine/Kafka/1.png', 'Bilder/logos/BMW/1.png'] : ['Bilder/blackwork/1.png', 'Bilder/fineline/1.png', 'Bilder/lettering/1.png'];
+            pool.forEach(p => { container.innerHTML += `<div class="img-s1" style="background-image:url('${p}')" onclick="openLightbox('${p}')"></div>`; });
+        }
+
+        function openPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('btn-back').style.display = (id.includes('home')) ? "none" : "block";
+            document.getElementById('bg-image').style.opacity = (id.includes('home')) ? "1" : "0.1";
+            if(id.includes('home')) showRandomImages();
+            adjustContentPadding();
+        }
+
+        function switchStudio() {
+            currentMode = (currentMode === 'design') ? 'tattoo' : 'design';
+            document.getElementById('main-title').innerText = currentMode === 'design' ? 'Zerberus Design Studio' : 'Zerberus Tattoo Studio';
+            document.getElementById('sub-title').innerHTML = currentMode === 'design' ? 'Print<br>Branding<br>Logo' : 'Blackwork<br>Fineline<br>Lettering';
+            goHome();
+        }
+
+        function goHome() { openPage(`view-${currentMode}-home`); }
+        function goBack() {
+            const active = document.querySelector('.page.active').id;
+            if(active === 'view-projects') openPage(`view-${currentMode}-cats`);
+            else goHome();
+        }
+
+        window.onload = () => { showRandomImages(); adjustContentPadding(); };
+        window.onresize = adjustContentPadding;
+    </script>
+</body>
+</html>
